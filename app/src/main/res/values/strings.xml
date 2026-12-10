@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Nexie</string>
+    <string name="service_desc">Lets Nexie read the screen and tap, type and scroll for you when you give it a task. Screen content is sent to the Gemini API while a task runs.</string>
+</resources>

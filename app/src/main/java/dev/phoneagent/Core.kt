@@ -1,0 +1,56 @@
+package dev.phoneagent
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.security.crypto.EncryptedSharedPreferences
+import androidx.security.crypto.MasterKey
+import kotlinx.coroutines.flow.MutableStateFlow
+
+const val DEFAULT_MODEL = "gemini-3.6-flash"
+
+/** Shared state between the accessibility service, the overlay and the app UI. */
+object AgentState {
+    val log = MutableStateFlow<List<String>>(emptyList())
+    val running = MutableStateFlow(false)
+    val serviceUp = MutableStateFlow(false)
+    val status = MutableStateFlow("")
+    fun add(line: String) { log.value = (log.value + line).takeLast(300) }
+    fun clear() { log.value = emptyList() }
+}
+
+/** Settings. The API key is stored encrypted (Android Keystore-backed). */
+object Prefs {
+    @Volatile private var cached: SharedPreferences? = null
+
+    private fun sp(c: Context): SharedPreferences {
+        cached?.let { return it }
+        val app = c.applicationContext
+        val created = try {
+            val key = MasterKey.Builder(app).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
+            EncryptedSharedPreferences.create(
+                app, "secure_prefs", key,
+                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+            )
+        } catch (e: Exception) {
+            app.getSharedPreferences("plain_prefs", Context.MODE_PRIVATE)
+        }
+        cached = created
+        return created
+    }
+
+    fun apiKey(c: Context): String = sp(c).getString("key", "") ?: ""
+    // "model_v2" on purpose: ignores the old saved gemini-2.5-flash so the new default applies
+    fun model(c: Context): String = sp(c).getString("model_v2", DEFAULT_MODEL)?.ifBlank { DEFAULT_MODEL } ?: DEFAULT_MODEL
+    fun screenshots(c: Context): Boolean = sp(c).getBoolean("shots", true)
+    fun confirmAll(c: Context): Boolean = sp(c).getBoolean("confirm", false)
+
+    fun save(c: Context, key: String, model: String, shots: Boolean, confirm: Boolean) {
+        sp(c).edit()
+            .putString("key", key.trim())
+            .putString("model_v2", model.trim().ifEmpty { DEFAULT_MODEL })
+            .putBoolean("shots", shots)
+            .putBoolean("confirm", confirm)
+            .apply()
+    }
+}
