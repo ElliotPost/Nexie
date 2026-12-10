@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Phone Agent</string>
+    <string name="service_desc">Lets Phone Agent read the screen and tap, type and scroll for you when you give it a task. Screen content is sent to the Gemini API.</string>
+</resources>
