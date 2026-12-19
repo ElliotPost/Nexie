@@ -35,6 +35,8 @@ jobs:
           KS=/tmp/nexie.jks
           if [ -n "$KS_SECRET" ]; then
             echo "$KS_SECRET" | base64 -d > "$KS"
+          elif [ -f signing/nexie.jks.b64 ]; then
+            base64 -d signing/nexie.jks.b64 > "$KS"
           else
             echo "::warning::No signing key found, using a temporary one. This APK will not update over an older install."
             keytool -genkeypair -keystore "$KS" -storepass "$KS_PASS" -keypass "$KS_PASS" -alias nexie \

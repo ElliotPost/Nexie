@@ -207,7 +207,7 @@ Good to know:
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { leftMargin = dp(6) })
         card.addView(row)
         val w = minOf(dp(320), ctx.resources.displayMetrics.widthPixels - dp(32))
-        wm.addView(card, lp(w, WindowManager.LayoutParams.WRAP_CONTENT, false, Gravity.CENTER))
+        wm.addView(card, lp(w, WindowManager.LayoutParams.WRAP_CONTENT, false, Gravity.CENTER, a11y = true))
         cont.invokeOnCancellation { runCatching { wm.removeView(card) } }
     }
 
@@ -229,11 +229,11 @@ Good to know:
         if (Settings.canDrawOverlays(ctx)) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         else WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY
 
-    private fun lp(w: Int, h: Int, focusable: Boolean, gravity: Int, keepOn: Boolean = false): WindowManager.LayoutParams {
+    private fun lp(w: Int, h: Int, focusable: Boolean, gravity: Int, keepOn: Boolean = false, a11y: Boolean = false): WindowManager.LayoutParams {
         var flags = WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
         if (!focusable) flags = flags or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
         if (keepOn) flags = flags or WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
-        return WindowManager.LayoutParams(w, h, type(), flags, PixelFormat.TRANSLUCENT).apply {
+        return WindowManager.LayoutParams(w, h, if (a11y) WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY else type(), flags, PixelFormat.TRANSLUCENT).apply {
             this.gravity = gravity
             softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN
             if (Build.VERSION.SDK_INT >= 28) layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
@@ -243,7 +243,8 @@ Good to know:
     /** Full-screen, touch-through canvas where the stick figure lives. */
     private val stageLp by lazy {
         WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT, type(),
+            WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
+            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or
                 WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS or
                 WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED,
@@ -255,14 +256,14 @@ Good to know:
     }
 
     /** Small invisible window that follows him around so he can be tapped and dragged. */
-    private val hitLp by lazy { lp(dp(84), dp(112), false, Gravity.TOP or Gravity.START) }
+    private val hitLp by lazy { lp(dp(84), dp(112), false, Gravity.TOP or Gravity.START, a11y = true) }
     private val panelLp by lazy {
         val w = minOf(dp(340), ctx.resources.displayMetrics.widthPixels - dp(24))
         lp(w, WindowManager.LayoutParams.WRAP_CONTENT, true, Gravity.TOP or Gravity.START).apply { x = dp(12); y = dp(64) }
     }
     private val pillLp by lazy {
         lp(WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.WRAP_CONTENT, false,
-            Gravity.TOP or Gravity.CENTER_HORIZONTAL, keepOn = true).apply { y = dp(48) }
+            Gravity.TOP or Gravity.CENTER_HORIZONTAL, keepOn = true, a11y = true).apply { y = dp(48) }
     }
 
     private fun boxLp(): WindowManager.LayoutParams {

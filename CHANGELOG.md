@@ -1,5 +1,8 @@
 # Nexie changelog
 
+## V4.1: Touch fix
+- Fixed: the screen could not be tapped while Nexie was on it. His full-screen canvas, the tap area around him, the Stop pill and the Allow/Deny popup are now trusted accessibility overlays, which Android never blocks touches through. Only the text boxes (mini box and panel) still use "Display over other apps".
+
 ## V4: Nexie the stick figure
 - Nexie is now a little orange stick figure (hollow ring head, thick rounded limbs) instead of a floating moon icon.
 - He walks and runs along the bottom of your screen, jumps, waves, dances, sits, stretches, bounces a ball, falls asleep after a while.
