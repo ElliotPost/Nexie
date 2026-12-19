@@ -14,30 +14,6 @@ android {
         versionCode = 4
         versionName = "4.0"
     }
-    val releaseStoreFile = providers.environmentVariable("NEXIE_STORE_FILE").orNull
-    val releaseStorePassword = providers.environmentVariable("NEXIE_STORE_PASSWORD").orNull
-    val releaseKeyAlias = providers.environmentVariable("NEXIE_KEY_ALIAS").orNull
-    val releaseKeyPassword = providers.environmentVariable("NEXIE_KEY_PASSWORD").orNull
-
-    if (
-        releaseStoreFile != null &&
-        releaseStorePassword != null &&
-        releaseKeyAlias != null &&
-        releaseKeyPassword != null
-    ) {
-        signingConfigs {
-            create("nexie") {
-                storeFile = file(releaseStoreFile)
-                storePassword = releaseStorePassword
-                keyAlias = releaseKeyAlias
-                keyPassword = releaseKeyPassword
-            }
-        }
-    }
-    buildTypes {
-        getByName("debug") { }
-        getByName("release") { isMinifyEnabled = false }
-    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

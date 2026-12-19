@@ -3,7 +3,7 @@
 Give your phone a task in plain English, or say it out loud. Nexie (powered by Gemini) reads the screen and taps, types and scrolls for you. It floats over your apps as a panel, searches the web itself, handles notifications, runs scheduled tasks and shows live device stats.
 
 ## Build the APK
-**No PC tools (GitHub Actions):** push to GitHub (branch `main`) and download the `Nexie-apk` artifact. To publish a release: Releases > Draft a new release > create tag `v1.0` > Publish. The workflow attaches `Nexie-v1.0.apk` to it.
+**No PC tools (GitHub Actions):** push to GitHub (branch `main`) and download the `Nexie-apk` artifact. Releases: Releases > Draft a new release > new tag `v4.0` > Publish. Signing is done by the workflow using the `KEYSTORE_BASE64` and `KEYSTORE_PASSWORD` repository secrets, if configured.
 **Android Studio:** open the folder, sync, Build > Build APK(s).
 
 ## First run

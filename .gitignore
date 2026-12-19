@@ -4,3 +4,4 @@ build/
 local.properties
 *.iml
 *.jks
+*.jks.b64
